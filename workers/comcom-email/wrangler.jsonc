@@ -4,7 +4,7 @@
   "compatibility_date": "2025-11-16",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
-    "STAFF_NOTIFICATION_EMAIL": "comcomrestaurant@gmail.com,duydichdanh@gmail.com",
+    "STAFF_NOTIFICATION_EMAIL": "comcomrestaurant@gmail.com",
     "EMAIL_SENDER": "Com Com Bookings <bookings@nguyensosteopathy.com>"
   },
   "send_email": [

@@ -25,7 +25,7 @@
     }
   ],
   "vars": {
-    "STAFF_NOTIFICATION_EMAIL": "comcomrestaurant@gmail.com,duydichdanh@gmail.com",
+    "STAFF_NOTIFICATION_EMAIL": "comcomrestaurant@gmail.com",
     "EMAIL_WORKER_URL": "https://comcom-email.duydichdanh.workers.dev/"
   },
   "observability": {
