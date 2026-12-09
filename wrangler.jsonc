@@ -12,6 +12,10 @@
     {
       "binding": "WORKER_SELF_REFERENCE",
       "service": "comcom"
+    },
+    {
+      "binding": "COMCOM_EMAIL",
+      "service": "comcom-email"
     }
   ],
   "kv_namespaces": [
@@ -21,7 +25,8 @@
     }
   ],
   "vars": {
-    "STAFF_NOTIFICATION_EMAIL": "comcomrestaurant@gmail.com"
+    "STAFF_NOTIFICATION_EMAIL": "comcomrestaurant@gmail.com",
+    "EMAIL_WORKER_URL": "https://comcom-email.duydichdanh.workers.dev/"
   },
   "observability": {
     "enabled": true
