@@ -476,7 +476,7 @@ export const faqItems = [
       },
       {
         q: "Will I receive a confirmation?",
-        a: "Yes. After you complete the online form you will see a booking reference on screen. We also email confirmation to the address you provide when email delivery is enabled.",
+        a: "Yes. After you complete the online form you will see a booking reference on screen. We email the restaurant at comcomrestaurant@gmail.com and send a confirmation to the guest email you provide.",
       },
     ],
   },

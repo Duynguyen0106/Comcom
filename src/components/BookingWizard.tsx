@@ -26,6 +26,11 @@ export function BookingWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [reference, setReference] = useState("");
+  const [emailStatus, setEmailStatus] = useState<{
+    staffSent?: boolean;
+    guestSent?: boolean;
+    staffTo?: string[];
+  } | null>(null);
 
   const seatingLabel = useMemo(
     () => seatingOptions.find((s) => s.id === seating)?.label ?? seating,
@@ -54,6 +59,7 @@ export function BookingWizard() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Booking failed");
       setReference(data.reference);
+      setEmailStatus(data.email ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Booking failed");
     } finally {
@@ -62,6 +68,15 @@ export function BookingWizard() {
   }
 
   if (reference) {
+    const staffInbox =
+      emailStatus?.staffTo?.[0] || restaurant.location.email;
+    const notifyCopy = emailStatus?.staffSent
+      ? `We’ve notified ${staffInbox}`
+      : `Your booking is saved. Restaurant notify email (${staffInbox}) will send once email delivery is configured`;
+    const guestCopy = emailStatus?.guestSent
+      ? " and a confirmation is on its way to your inbox."
+      : ". Please keep this reference in case confirmation email is delayed.";
+
     return (
       <div className="border border-gold/40 bg-[#14110e] p-8 sm:p-10">
         <p className="text-sm uppercase tracking-[0.16em] text-gold">Confirmed</p>
@@ -71,8 +86,8 @@ export function BookingWizard() {
         <p className="mt-4 text-lg font-light text-muted">
           Your booking reference is{" "}
           <span className="font-medium text-gold">{reference}</span>. Please save
-          or screenshot this page. The restaurant has been notified; email
-          confirmation follows when messaging is enabled.
+          or screenshot this page. {notifyCopy}
+          {guestCopy}
         </p>
         <dl className="mt-8 grid gap-3 text-base text-muted-light sm:grid-cols-2">
           <div>

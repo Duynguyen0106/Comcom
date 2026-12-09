@@ -9,6 +9,7 @@ Built as a Next.js App Router site in the style of [photarestaurants.com](https:
 - Next.js + TypeScript + Tailwind CSS
 - Deployed to **Cloudflare Workers** via `@opennextjs/cloudflare`
 - Multi-step reservations API (`POST /api/bookings`) stored in Cloudflare KV (`BOOKINGS`)
+- Booking emails via Resend: staff notify → `comcomrestaurant@gmail.com`, plus guest confirmation
 
 ## Develop
 
@@ -31,8 +32,12 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
 export CLOUDFLARE_API_TOKEN=...
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put EMAIL_FROM
 npm run deploy
 ```
+
+`STAFF_NOTIFICATION_EMAIL` defaults to `comcomrestaurant@gmail.com` in `wrangler.jsonc`.
 
 ## Contact (restaurant)
 

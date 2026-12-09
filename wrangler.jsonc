@@ -20,6 +20,9 @@
       "id": "a5926ca1868e45ad991a039c7b794b5f"
     }
   ],
+  "vars": {
+    "STAFF_NOTIFICATION_EMAIL": "comcomrestaurant@gmail.com"
+  },
   "observability": {
     "enabled": true
   }

@@ -1,1 +1,4 @@
 NEXTJS_ENV=development
+RESEND_API_KEY=
+EMAIL_FROM=Com Com Reservations <bookings@your-verified-domain.com>
+STAFF_NOTIFICATION_EMAIL=comcomrestaurant@gmail.com
