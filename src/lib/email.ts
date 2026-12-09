@@ -209,11 +209,14 @@ export async function sendBookingEmails(booking: Booking): Promise<EmailSendResu
 
     // 2) Dedicated Cloudflare email worker (requires verified destination)
     const worker = await sendViaEmailWorker(env, booking);
-    if (worker.staffTo) result.staffTo = [worker.staffTo];
+    if (worker.staffTo) {
+      result.staffTo = worker.staffTo.split(",").map((s) => s.trim()).filter(Boolean);
+    }
     if (!worker.error) {
       result.staffSent = true;
       result.channel = "cloudflare-email";
-      result.errors = [];
+      // Keep Resend warning if present, but clear hard CF failures once delivered
+      result.errors = result.errors.filter((e) => !e.startsWith("Cloudflare Email:"));
     } else {
       result.errors.push(`Cloudflare Email: ${worker.error}`);
     }

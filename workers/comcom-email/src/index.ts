@@ -43,6 +43,13 @@ function buildRawMime(opts: {
   );
 }
 
+function recipients(raw: string | undefined): string[] {
+  return (raw || "comcomrestaurant@gmail.com")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
@@ -50,7 +57,7 @@ export default {
         return new Response("Method not allowed", { status: 405 });
       }
       const booking = (await request.json()) as BookingPayload;
-      const to = (env.STAFF_NOTIFICATION_EMAIL || "comcomrestaurant@gmail.com").split(",")[0].trim();
+      const staffTo = recipients(env.STAFF_NOTIFICATION_EMAIL);
       const sender = env.EMAIL_SENDER || "Com Com Bookings <bookings@nguyensosteopathy.com>";
       const fromEmail = sender.includes("<")
         ? sender.slice(sender.indexOf("<") + 1, sender.indexOf(">"))
@@ -66,18 +73,51 @@ export default {
         `Guests: ${booking.guests}`,
         `Seating: ${booking.seating}`,
         booking.notes ? `Notes: ${booking.notes}` : "",
-      ].filter(Boolean).join("\n");
+        "",
+        "Staff notify list: " + staffTo.join(", "),
+      ]
+        .filter((line) => line !== undefined)
+        .join("\n");
 
-      const raw = buildRawMime({
-        from: sender,
-        to,
-        subject,
-        replyTo: booking.email,
-        text,
+      const delivered: string[] = [];
+      const failures: string[] = [];
+
+      for (const to of staffTo) {
+        try {
+          const raw = buildRawMime({
+            from: sender,
+            to,
+            subject,
+            replyTo: booking.email,
+            text,
+          });
+          await env.SEND_EMAIL.send(new EmailMessage(fromEmail, to, raw));
+          delivered.push(to);
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          failures.push(`${to}: ${message}`);
+        }
+      }
+
+      if (delivered.length === 0) {
+        return Response.json(
+          {
+            ok: false,
+            error: failures.join(" | ") || "No staff recipients delivered",
+            staffTo: staffTo[0],
+            failures,
+          },
+          { status: 502 }
+        );
+      }
+
+      return Response.json({
+        ok: true,
+        staffTo: delivered.join(","),
+        delivered,
+        failures,
+        channel: "cloudflare-email",
       });
-
-      await env.SEND_EMAIL.send(new EmailMessage(fromEmail, to, raw));
-      return Response.json({ ok: true, staffTo: to, channel: "cloudflare-email" });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       return Response.json({ ok: false, error: message }, { status: 502 });
