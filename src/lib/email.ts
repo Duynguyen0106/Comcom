@@ -96,6 +96,9 @@ export async function sendBookingEmails(booking: Booking): Promise<EmailSendResu
     errors: [],
   };
 
+  const staffTo = staffRecipients(env.STAFF_NOTIFICATION_EMAIL);
+  result.staffTo = staffTo;
+
   const apiKey = env.RESEND_API_KEY?.trim();
   if (!apiKey) {
     result.errors.push("RESEND_API_KEY is not configured");
@@ -106,8 +109,6 @@ export async function sendBookingEmails(booking: Booking): Promise<EmailSendResu
     env.EMAIL_FROM?.trim() ||
     "Com Com Reservations <onboarding@resend.dev>";
   const resend = new Resend(apiKey);
-  const staffTo = staffRecipients(env.STAFF_NOTIFICATION_EMAIL);
-  result.staffTo = staffTo;
 
   if (staffTo.length === 0) {
     result.errors.push("No staff notification recipients configured");
