@@ -1,0 +1,12 @@
+{
+  "name": "comcom-email",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "mimetext": "^3.0.24"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
+  }
+}
